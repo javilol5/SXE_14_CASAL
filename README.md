@@ -1,15 +1,17 @@
 # Tarea 14. Los datos por dentro
 
-**Módulo:** Sistemas de Xestión Empresarial (SXE) — CFGS DAM 2  
-**Curso:** 2026–2027  
+**Módulo:** Sistemas de Xestión Empresarial (SXE) — CFGS DAM 2
 
----
+**Curso:** 2026–2027
 
 ## Ejercicio 1. Copia y restauración
 
 ### Procedimiento realizado
+
 1. Se realizó una copia completa de la base de datos `demo` desde el gestor de bases de datos de Odoo (`http://localhost:8069/web/database/manager`) en formato `.zip (includes filestore)` para conservar tanto el volcado SQL como la carpeta `filestore/`.
+
 2. Se restauró la copia bajo el nombre `demo_rest`, indicando que se trataba de una copia.
+
 3. Se verificó la integridad de la restauración comparando el recuento de registros en ambas bases mediante `sql/00_recuento.sql`.
 
 ### Sentencia de comprobación (`sql/00_recuento.sql`)
@@ -21,14 +23,20 @@ UNION ALL SELECT 'adjuntos', count(*) FROM ir_attachment;
 ```
 
 ### Capturas
-* **Gestor de bases de datos de Odoo (`demo` y `demo_rest`):**  
-  `![Gestor de bases de datos](capturas/ej1_gestor_bd.png)`
-* **Recuento en `demo`:**  
-  `![Recuento en demo](capturas/ej1_recuento_demo.png)`
-* **Recuento en `demo_rest`:**  
-  `![Recuento en demo_rest](capturas/ej1_recuento_demo_rest.png)`
 
----
+* **Gestor de bases de datos de Odoo (`demo` y `demo_rest`):**
+
+  ![Gestor de bases de datos](capturas/ej1_gestor_bd.png)
+
+* **Recuento en `demo`:**
+
+  ![Recuento en demo](capturas/ej1_recuento_demo.png)
+
+* **Recuento en `demo_rest` (`contactos`: 50, `facturas`: 33, `adjuntos`: 956):**
+
+  ![Recuento en demo_rest 1](capturas/1.png)
+
+  ![Recuento en demo_rest 2](capturas/2.png)
 
 ## Ejercicio 2. Modelo, consultas y vista (sobre `demo`)
 
@@ -47,13 +55,9 @@ WHERE COALESCE(p.is_company, false) = false
 ORDER BY e.name, p.name;
 ```
 
-`![Resultado C1](capturas/ej2_c1.png)`
-
----
+![Resultado C1](capturas/3.png)
 
 ### Consulta C2 (`sql/C2.sql`) — Clientes con más de dos facturas de venta confirmadas
-
-*(Filtrando por la segunda compañía, `company_id = 2`; ajustar si el ID en `res_company` es distinto).*
 
 ```sql
 SELECT
@@ -73,12 +77,13 @@ HAVING COUNT(*) > 2
 ORDER BY total_con_iva DESC;
 ```
 
-* **Resultado en pgAdmin:**  
-  `![Resultado C2](capturas/ej2_c2_pgadmin.png)`
-* **Comprobación en Odoo (Facturación → Clientes → Facturas, filtradas y agrupadas por cliente):**  
-  `![Comprobación C2 en Odoo](capturas/ej2_c2_odoo.png)`
+* **Resultado en pgAdmin (`Acme Corporation` con 3 facturas y `OpenWood` con 4 facturas en `company_id = 2`):**
 
----
+  ![Resultado C2](capturas/4.png)
+
+* **Comprobación en Odoo (Facturación → Clientes → Facturas, filtradas y agrupadas por cliente):**
+
+  ![Comprobación C2 en Odoo](capturas/ej2_c2_odoo.png)
 
 ### Consulta C3 (`sql/C3.sql`) — Empresas sin ninguna factura (ni cliente ni proveedor)
 
@@ -97,9 +102,7 @@ WHERE e.is_company = true
 ORDER BY e.name;
 ```
 
-`![Resultado C3](capturas/ej2_c3.png)`
-
----
+![Resultado C3](capturas/5.png)
 
 ### Consulta C4 (`sql/C4.sql`) — Productos con referencia, nombre en español y precio
 
@@ -112,9 +115,7 @@ FROM product_template pt
 ORDER BY pt.list_price DESC NULLS LAST, nombre_producto;
 ```
 
-`![Resultado C4](capturas/ej2_c4.png)`
-
----
+![Resultado C4](capturas/6.png)
 
 ### Vista V1 (`sql/V1.sql`) — Vista `v_mejores_clientes`
 
@@ -140,16 +141,19 @@ FROM v_mejores_clientes
 WHERE num_facturas >= 3;
 ```
 
-`![Resultado Vista V1](capturas/ej2_v1.png)`
+![Resultado Vista V1](capturas/7.png)
 
 ### Preguntas del modelo de datos
-* **Columna que enlaza una persona con su empresa:** La columna `parent_id` en la tabla `res_partner`, que actúa como clave foránea autorreferenciada apuntando al `id` del registro de la empresa padre.
-* **Tres tablas relacionadas con `account_move`:** Según la definición SQL de la tabla en pgAdmin, `account_move` mantiene claves foráneas con:
-  1. `res_partner` (mediante `partner_id` / `commercial_partner_id`).
-  2. `res_company` (mediante `company_id`).
-  3. `account_journal` (mediante `journal_id`) o `res_currency` (mediante `currency_id`).
 
----
+* **Columna que enlaza una persona con su empresa:** La columna `parent_id` en la tabla `res_partner`, que actúa como clave foránea autorreferenciada apuntando al `id` del registro de la empresa padre.
+
+* **Tres tablas relacionadas con `account_move`:** Según la definición SQL de la tabla en pgAdmin, `account_move` se relaciona, entre otras, con:
+
+    1. `res_partner` (mediante `partner_id` / `commercial_partner_id`).
+
+    2. `res_company` (mediante `company_id`).
+
+    3. `account_journal` (mediante `journal_id`).
 
 ## Ejercicio 3. Modificación de datos (sobre `demo_rest`)
 
@@ -168,41 +172,63 @@ CREATE TABLE visitas_comerciales (
 -- 2. Inserción de tres visitas y actualización de una de ellas
 INSERT INTO visitas_comerciales (cliente_id, fecha_visita, resumen)
 VALUES
-    (10, CURRENT_DATE - INTERVAL '10 days', 'Reunión inicial de presentación'),
-    (11, CURRENT_DATE - INTERVAL '5 days', 'Demostración de producto y entrega de tarifas'),
-    (12, CURRENT_DATE - INTERVAL '2 days', 'Seguimiento de propuesta comercial');
+    (11, CURRENT_DATE - INTERVAL '10 days', 'Reunion inicial de presentacion'),
+    (12, CURRENT_DATE - INTERVAL '5 days', 'Demostracion de producto y presupuesto'),
+    (13, CURRENT_DATE - INTERVAL '2 days', 'Seguimiento de oferta comercial');
 
 UPDATE visitas_comerciales
 SET pedido_conseguido = true
-WHERE id = 2;
+WHERE id = 12;
 
 -- 3. Borrado de una visita e intento de inserción con cliente inexistente
 DELETE FROM visitas_comerciales
-WHERE id = 3;
+WHERE id = 13;
 
 INSERT INTO visitas_comerciales (cliente_id, fecha_visita, resumen)
-VALUES (99999999, CURRENT_DATE, 'Visita a cliente inexistente');
+VALUES (99999999, CURRENT_DATE, 'Visita con cliente inexistente');
 
 -- 4. Cambio de dominio de correo de una empresa y sus contactos
 UPDATE res_partner
-SET email = REPLACE(email, '@ejemplo.com', '@nuevo-dominio.com')
+SET email = REPLACE(email, '@example.com', '@noexample.com')
 WHERE email IS NOT NULL
-  AND (id = 10 OR parent_id = 10);
+  AND (id = 11 OR parent_id = 11);
 ```
 
 ### Capturas
-* **Creación, inserciones, actualización y borrado en `visitas_comerciales`:**  
-  `![Operaciones DML](capturas/ej3_dml.png)`
-* **Error de integridad referencial (clave foránea):**  
-  `![Error de clave foránea](capturas/ej3_error_fk.png)`
-* **Ficha modificada en Odoo (`demo_rest`):**  
-  `![Ficha modificada en Odoo](capturas/ej3_odoo_email.png)`
+
+* **Creación de `visitas_comerciales`:**
+
+  ![Crear tabla visitas_comerciales](capturas/16.png)
+
+* **Inserción, actualización y borrado en `visitas_comerciales`:**
+
+  ![Insertar visitas](capturas/17.png)
+
+  ![Actualizar visita](capturas/18.png)
+
+  ![Borrar visita](capturas/19.png)
+
+* **Error de integridad referencial (clave foránea `visitas_comerciales_cliente_id_fkey`):**
+
+  ![Error de clave foránea](capturas/20.png)
+
+* **Consulta de empresas y `UPDATE` de correos en `demo_rest`:**
+
+  ![Consulta empresas res_partner](capturas/8.png)
+
+  ![Update correos res_partner](capturas/22.png)
+
+* **Ficha modificada en Odoo (`demo_rest` — `Ready Mat` y sus contactos con `@noexample.com`):**
+
+  ![Ficha modificada en Odoo 1](capturas/21.jpg)
+
+  ![Ficha modificada en Odoo 2](capturas/24.jpg)
 
 ### Respuestas breves
-* **¿Por qué PostgreSQL rechaza la inserción?** Porque la columna `cliente_id` tiene una restricción de clave foránea (`FOREIGN KEY`) que apunta a `res_partner(id)`. Al intentar insertar un identificador (`99999999`) que no existe en `res_partner`, el motor bloquea la operación para garantizar la integridad referencial y evitar registros huérfanos.
-* **¿Por qué no conviene modificar facturas directamente por SQL?** Porque escribir directamente en las tablas de PostgreSQL omite la capa ORM de Odoo: no se disparan los recálculos de campos computados (como impuestos o totales), se saltan las reglas de validación de negocio y no queda trazabilidad en el historial (`mail.message`), pudiendo descuadrar la contabilidad.
 
----
+* **¿Por qué PostgreSQL rechaza la inserción?** Porque `cliente_id` tiene una restricción de clave foránea (`visitas_comerciales_cliente_id_fkey`) hacia `res_partner(id)`. Como `99999999` no existe en `res_partner`, PostgreSQL bloquea el `INSERT` para mantener la integridad referencial y evitar registros huérfanos.
+
+* **¿Por qué no conviene modificar facturas directamente por SQL?** Porque escribir directamente en las tablas salta el ORM de Odoo: no se recalculan campos computados ni se ejecutan validaciones, no queda registro en el historial y se puede descuadrar la contabilidad.
 
 ## Ejercicio 4. Rendimiento (sobre `demo_rest`)
 
@@ -243,40 +269,50 @@ WHERE cliente = 1234
 ```
 
 ### Capturas
-* **Monitorización con `docker stats` durante la carga:**  
-  `![Docker stats](capturas/ej4_docker_stats.png)`
-* **`EXPLAIN ANALYZE` sin índice:**  
-  `![Explain sin índice](capturas/ej4_explain_sin_indice.png)`
-* **`EXPLAIN ANALYZE` con índice:**  
-  `![Explain con índice](capturas/ej4_explain_con_indice.png)`
+
+* **Monitorización con `docker stats` durante la carga:**
+
+  ![Docker stats](capturas/ej4_docker_stats.png)
+
+* **Carga de 5.000.000 de filas y `ANALYZE` (`sql/R1.sql`):**
+
+  ![Carga prueba_ventas y ANALYZE](capturas/25.png)
+
+* **`EXPLAIN ANALYZE` sin índice:**
+
+  ![Explain sin índice](capturas/ej4_explain_sin_indice.png)
+
+* **`EXPLAIN ANALYZE` con índice (`Bitmap Heap Scan` + `Bitmap Index Scan on idx_prueba_ventas_cliente_fecha`, `Execution Time: 1.291 ms`):**
+
+  ![Explain con índice](capturas/26.png)
 
 ### Comparativa y tiempos de ejecución
 
 | Escenario | Tipo de recorrido | `Execution Time` |
 | :--- | :--- | :--- |
-| **Sin índice** | `Parallel Seq Scan` / `Seq Scan` *(rellenar según tu salida)* | `XXX.XX ms` |
-| **Con índice (`idx_prueba_ventas_cliente_fecha`)** | `Bitmap Heap Scan` / `Index Scan` *(rellenar según tu salida)* | `X.XX ms` |
+| **Sin índice** | `Seq Scan` / `Parallel Seq Scan` *(completar según tu captura sin índice)* | *(completar según tu captura sin índice)* |
+| **Con índice (`idx_prueba_ventas_cliente_fecha`)** | `Bitmap Heap Scan` / `Bitmap Index Scan on idx_prueba_ventas_cliente_fecha` | `1.291 ms` |
 
-* **Tiempo total de `R1.sql` (creación y carga de 5.000.000 de filas + `ANALYZE`):** `XX s XXX ms` *(rellenar con el tiempo de pgAdmin)*
-* **Tiempo total de `CREATE INDEX`:** `XX s XXX ms` *(rellenar con el tiempo de pgAdmin)*
+* **Tiempo total de `R1.sql` (creación y carga de 5.000.000 de filas + `ANALYZE`):** `6 secs 626 msec` (en `25.png` tras `ANALYZE prueba_ventas`; anotar también el tiempo de la creación si lo tienes separado).
+
+* **Tiempo total de `CREATE INDEX`:** `2 secs 547 msec` (tiempo total del bloque en `26.png`; anotar el tiempo individual de `CREATE INDEX` si lo tienes separado).
 
 ### Conclusión
-Durante la carga masiva de datos, el contenedor de **PostgreSQL** (`db`) fue el que registró el mayor consumo de CPU y memoria al generar y escribir los 5 millones de filas en disco, mientras que el contenedor de Odoo permaneció prácticamente inactivo. Aunque un índice acelera drásticamente las lecturas selectivas al evitar escaneos completos de tabla, conlleva un coste en espacio adicional de almacenamiento y penaliza el rendimiento de las operaciones de escritura (`INSERT`, `UPDATE` y `DELETE`), ya que PostgreSQL debe actualizar también la estructura del índice en cada modificación.
 
----
+Durante la carga de los 5 millones de filas, el contenedor de PostgreSQL (`db`) concentró el mayor uso de CPU y memoria frente a Odoo. Crear y mantener un índice acelera mucho las búsquedas filtradas, pero cuesta espacio en disco y ralentiza las escrituras (`INSERT`, `UPDATE`, `DELETE`) al tener que actualizar el índice.
 
 ## Incidencias
 
 | Síntoma | Causa probable | Solución |
 | :--- | :--- | :--- |
-| Error de sintaxis en `R1.sql` y `R2.sql` al copiar del enunciado | Erratas tipográficas en el guion (`SELECT AS id` sin la columna `g` y falta del operador `-` al restar intervalos a `now()`) | Corregir a `SELECT g AS id` y añadir el signo `-` en `now() - random() * interval '730 days'` y `now() - interval '90 days'`. |
-| Los totales de `C2` no coincidían inicialmente con Odoo | La base de demostración contiene 3 compañías distintas y se mezclaban sus facturas | Filtrar las consultas de facturas por la compañía correspondiente (`AND am.company_id = 2`). |
-| Nombre de producto o país devuelto en formato JSON (`{"en_US": ...}`) | Las columnas traducibles en Odoo 16+ se almacenan como tipo `JSONB` | Extraer la clave de idioma mediante el operador `->>` con `COALESCE(name->>'es_ES', name->>'en_US')`. |
-
----
+| Error de sintaxis en `R1.sql` y `R2.sql` al copiar del enunciado | Erratas en el guion (`SELECT AS id` sin `g` y falta del signo `-` al restar intervalos a `now()`) | Corregir a `SELECT g AS id` y añadir `-` en `now() - random() * interval '730 days'` y `now() - interval '90 days'`. |
+| Los totales de `C2` no coincidían inicialmente con Odoo | La base `demo` incluye más de una compañía y se mezclaban facturas | Filtrar por compañía (`AND am.company_id = 2`), `move_type = 'out_invoice'` y `state = 'posted'`. |
+| Nombre de producto o país devuelto como JSON (`{"en_US": ...}`) | Campos traducibles almacenados en formato `JSONB` | Extraer el idioma con `->>` usando `COALESCE(name->>'es_ES', name->>'en_US')`. |
 
 ## Declaración de uso de IA
 
 * **Herramienta utilizada:** Gemini (Google).
-* **Finalidad:** Guía paso a paso para la resolución de la práctica, revisión de sintaxis SQL (joins, agregaciones, campos `JSONB` y planes de ejecución), detección de erratas en los scripts base del enunciado y estructuración del `README.md`.
-* **Cambios realizados sobre la salida:** Se adaptaron los identificadores concretos (`company_id`, `id` de empresas y contactos de `res_partner`, dominios de correo), se ejecutaron y verificaron todas las sentencias en pgAdmin y Odoo sobre `demo` y `demo_rest`, y se completaron los tiempos reales de ejecución y capturas propias.
+
+* **Finalidad:** Apoyo para revisar sentencias SQL, detectar erratas del enunciado, organizar el `README.md` y ubicar las capturas de la práctica.
+
+* **Cambios realizados sobre la salida:** Se ejecutaron y comprobaron las consultas en pgAdmin y Odoo sobre `demo` y `demo_rest`, ajustando identificadores (`company_id`, `id` de `res_partner`, dominios de correo), sentencias y datos reales de las capturas.

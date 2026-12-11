@@ -24,14 +24,6 @@ UNION ALL SELECT 'adjuntos', count(*) FROM ir_attachment;
 
 ### Capturas
 
-* **Gestor de bases de datos de Odoo (`demo` y `demo_rest`):**
-
-  ![Gestor de bases de datos](capturas/ej1_gestor_bd.png)
-
-* **Recuento en `demo`:**
-
-  ![Recuento en demo](capturas/ej1_recuento_demo.png)
-
 * **Recuento en `demo_rest` (`contactos`: 50, `facturas`: 33, `adjuntos`: 956):**
 
   ![Recuento en demo_rest 1](capturas/1.png)
@@ -80,10 +72,6 @@ ORDER BY total_con_iva DESC;
 * **Resultado en pgAdmin (`Acme Corporation` con 3 facturas y `OpenWood` con 4 facturas en `company_id = 2`):**
 
   ![Resultado C2](capturas/4.png)
-
-* **Comprobación en Odoo (Facturación → Clientes → Facturas, filtradas y agrupadas por cliente):**
-
-  ![Comprobación C2 en Odoo](capturas/ej2_c2_odoo.png)
 
 ### Consulta C3 (`sql/C3.sql`) — Empresas sin ninguna factura (ni cliente ni proveedor)
 
@@ -218,12 +206,6 @@ WHERE email IS NOT NULL
 
   ![Update correos res_partner](capturas/22.png)
 
-* **Ficha modificada en Odoo (`demo_rest` — `Ready Mat` y sus contactos con `@noexample.com`):**
-
-  ![Ficha modificada en Odoo 1](capturas/21.jpg)
-
-  ![Ficha modificada en Odoo 2](capturas/24.jpg)
-
 ### Respuestas breves
 
 * **¿Por qué PostgreSQL rechaza la inserción?** Porque `cliente_id` tiene una restricción de clave foránea (`visitas_comerciales_cliente_id_fkey`) hacia `res_partner(id)`. Como `99999999` no existe en `res_partner`, PostgreSQL bloquea el `INSERT` para mantener la integridad referencial y evitar registros huérfanos.
@@ -270,17 +252,9 @@ WHERE cliente = 1234
 
 ### Capturas
 
-* **Monitorización con `docker stats` durante la carga:**
-
-  ![Docker stats](capturas/ej4_docker_stats.png)
-
 * **Carga de 5.000.000 de filas y `ANALYZE` (`sql/R1.sql`):**
 
   ![Carga prueba_ventas y ANALYZE](capturas/25.png)
-
-* **`EXPLAIN ANALYZE` sin índice:**
-
-  ![Explain sin índice](capturas/ej4_explain_sin_indice.png)
 
 * **`EXPLAIN ANALYZE` con índice (`Bitmap Heap Scan` + `Bitmap Index Scan on idx_prueba_ventas_cliente_fecha`, `Execution Time: 1.291 ms`):**
 
